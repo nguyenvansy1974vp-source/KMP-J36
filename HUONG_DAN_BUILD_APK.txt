@@ -1,0 +1,19 @@
+ULTIMATE EMULATOR HUB – BMW GAMING v1.7 SD
+GÓI MÃ NGUỒN ĐÃ THÊM CẤU HÌNH BUILD APK TRÊN GITHUB ACTIONS
+
+CÁCH BUILD:
+1. Tạo một repository GitHub ở chế độ PRIVATE.
+2. Giải nén ZIP này trên điện thoại/máy tính.
+3. Tải các tệp và thư mục BÊN TRONG Ultimate_Emulator_Hub_v1.7_SD lên repository (không tải nguyên ZIP).
+4. Mở tab Actions của repository.
+5. Chọn "Build Android APK" rồi bấm "Run workflow".
+6. Khi chạy xong, mở lượt chạy mới nhất và tải artifact
+   "Ultimate-Emulator-Hub-debug-apk".
+
+LƯU Ý:
+- Không đưa mã nguồn riêng tư, mật khẩu, khóa ký APK hoặc dữ liệu cá nhân lên repository Public.
+- Gói này là mã nguồn + workflow build; chưa phải APK.
+- Workflow sẽ thử build bằng Gradle 5.6.4 và Java 8 phù hợp với cấu hình Android Gradle Plugin 3.5.4.
+- Chưa chạy được build cloud từ đây vì cần repository GitHub thuộc tài khoản của bạn.
+- APK debug dùng để thử nghiệm; cần kiểm tra trên J36 Ultra Plus Android 5.1.
+- Không cam kết build thành công cho đến khi GitHub Actions chạy xong.
