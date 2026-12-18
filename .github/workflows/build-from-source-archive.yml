@@ -57,6 +57,10 @@ jobs:
           echo "$ANDROID_HOME/ndk/21.4.7075529/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_PATH"
       - name: Fetch official Libretro header
         run: bash scripts/fetch-libretro-header.sh
+      - name: Inspect upstream recipe preflight assertion
+        run: |
+          grep -n -B 5 -A 8 'Upstream Android core recipe builder' scripts/verify-source-release.sh || true
+          grep -n -B 3 -A 6 'libretro-build' scripts/verify-source-release.sh || true
       - name: Run offline source checks
         run: bash scripts/verify-source-release.sh
       - name: Inspect native build scripts for diagnosis
