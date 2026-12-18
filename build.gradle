@@ -1,5 +1,12 @@
-buildscript {
-    repositories { google(); jcenter() }
-    dependencies { classpath 'com.android.tools.build:gradle:3.5.4' }
+apply plugin: 'com.android.application'
+
+android {
+    compileSdkVersion 28
+    defaultConfig {
+        applicationId "com.bmwgaming.emulatorhub"
+        minSdkVersion 22
+        targetSdkVersion 28
+        versionCode 1
+        versionName "1.0"
+    }
 }
-allprojects { repositories { google(); jcenter() } }
