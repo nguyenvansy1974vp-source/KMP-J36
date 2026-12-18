@@ -61,6 +61,9 @@ jobs:
         run: |
           grep -n -B 5 -A 8 'Upstream Android core recipe builder' scripts/verify-source-release.sh || true
           grep -n -B 3 -A 6 'libretro-build' scripts/verify-source-release.sh || true
+      - name: Inspect source sanity assertion
+        run: |
+          grep -n -B 6 -A 8 -E 'Upstream Android core recipe builder|libretro-build|Makefile.libretro' tests/source_sanity.py scripts/verify-source-release.sh || true
       - name: Run offline source checks
         run: bash scripts/verify-source-release.sh
       - name: Inspect native build scripts for diagnosis
