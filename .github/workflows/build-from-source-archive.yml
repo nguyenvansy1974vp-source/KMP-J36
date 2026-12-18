@@ -65,6 +65,14 @@ jobs:
           sed -n '1,260p' scripts/build-libretro-super-cores.sh
           echo '===== build-local-debug.sh ====='
           sed -n '1,220p' scripts/build-local-debug.sh
+      - name: Inspect core dispatcher and native integration
+        run: |
+          echo '===== build-all-libretro-cores.sh ====='
+          sed -n '1,300p' scripts/build-all-libretro-cores.sh
+          echo '===== build-libretro-extra-core.sh ====='
+          sed -n '1,240p' scripts/build-libretro-extra-core.sh
+          echo '===== CMakeLists.txt ====='
+          sed -n '1,240p' app/src/main/cpp/CMakeLists.txt
       - name: Build and validate ARMv7 debug APK
         run: bash scripts/build-local-debug.sh
       - uses: actions/upload-artifact@v4
