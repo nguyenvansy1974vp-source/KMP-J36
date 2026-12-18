@@ -24,6 +24,7 @@ jobs:
           unzip -q KMP_J36_v3.4_upload_ready.zip -d /tmp/kmp-j36-source
           rsync -a --exclude='.gitignore' /tmp/kmp-j36-source/ ./
           test -f scripts/build-local-debug.sh
+          test -f scripts/fetch-libretro-header.sh
           test -f .github/workflows/android-build.yml
       - uses: actions/setup-java@v4
         with:
@@ -52,6 +53,8 @@ jobs:
           echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/21.4.7075529" >> "$GITHUB_ENV"
           echo "ANDROID_NDK=$ANDROID_HOME/ndk/21.4.7075529" >> "$GITHUB_ENV"
           echo "$ANDROID_HOME/ndk/21.4.7075529/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_PATH"
+      - name: Fetch official Libretro header
+        run: bash scripts/fetch-libretro-header.sh
       - name: Run offline source checks
         run: bash scripts/verify-source-release.sh
       - name: Build and validate ARMv7 debug APK
