@@ -1,0 +1,25 @@
+apply plugin: 'com.android.application'
+
+android {
+    compileSdkVersion 28
+    defaultConfig {
+        applicationId "com.bmwgaming.j36launcher"
+        minSdkVersion 22
+        targetSdkVersion 28
+        versionCode 1
+        versionName "1.0"
+    }
+    flavorDimensions "edition"
+    productFlavors {
+        retro {
+            dimension "edition"
+            applicationIdSuffix ".retro"
+            versionNameSuffix "-retro"
+        }
+        apps {
+            dimension "edition"
+            applicationIdSuffix ".apps"
+            versionNameSuffix "-apps"
+        }
+    }
+}
