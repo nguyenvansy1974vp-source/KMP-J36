@@ -26,6 +26,8 @@ jobs:
           test -f scripts/build-local-debug.sh
           test -f scripts/fetch-libretro-header.sh
           test -f .github/workflows/android-build.yml
+      - name: Apply current mGBA Android JNI build recipe
+        run: bash .github/scripts/patch-native-builder.sh
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
