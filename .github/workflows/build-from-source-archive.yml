@@ -57,6 +57,14 @@ jobs:
         run: bash scripts/fetch-libretro-header.sh
       - name: Run offline source checks
         run: bash scripts/verify-source-release.sh
+      - name: Inspect native build scripts for diagnosis
+        run: |
+          echo '===== build-mgba-armv7.sh ====='
+          sed -n '1,240p' scripts/build-mgba-armv7.sh
+          echo '===== build-libretro-super-cores.sh ====='
+          sed -n '1,260p' scripts/build-libretro-super-cores.sh
+          echo '===== build-local-debug.sh ====='
+          sed -n '1,220p' scripts/build-local-debug.sh
       - name: Build and validate ARMv7 debug APK
         run: bash scripts/build-local-debug.sh
       - uses: actions/upload-artifact@v4
