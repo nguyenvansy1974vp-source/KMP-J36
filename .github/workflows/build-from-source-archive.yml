@@ -1,0 +1,64 @@
+name: KMP J36 build from uploaded source archive
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'KMP_J36_v3.4_upload_ready.zip'
+
+permissions:
+  contents: read
+
+jobs:
+  build-armv7:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    env:
+      KMP_CORES: mgba
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source archive without replacing repository .gitignore
+        run: |
+          mkdir -p /tmp/kmp-j36-source
+          unzip -q KMP_J36_v3.4_upload_ready.zip -d /tmp/kmp-j36-source
+          rsync -a --exclude='.gitignore' /tmp/kmp-j36-source/ ./
+          test -f scripts/build-local-debug.sh
+          test -f .github/workflows/android-build.yml
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Install pinned Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '5.4.1'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android build components
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-28" "build-tools;28.0.3" "ndk;21.4.7075529" "cmake;3.10.2.4988404"
+      - name: Configure Android NDK environment
+        run: |
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/21.4.7075529" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/21.4.7075529" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK=$ANDROID_HOME/ndk/21.4.7075529" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/ndk/21.4.7075529/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_PATH"
+      - name: Run offline source checks
+        run: bash scripts/verify-source-release.sh
+      - name: Build and validate ARMv7 debug APK
+        run: bash scripts/build-local-debug.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kmp-j36-debug-armv7
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Upload diagnostic logs if build fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kmp-j36-build-diagnostics
+          path: |
+            build-logs/**
+            .native-build/**/*.log
+            app/build/outputs/logs/**
+          if-no-files-found: ignore
