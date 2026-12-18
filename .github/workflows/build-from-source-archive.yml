@@ -39,7 +39,7 @@ jobs:
       - name: Install Android build components
         run: |
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platform-tools" "platforms;android-28" "build-tools;28.0.3" "ndk;21.4.7075529" "cmake;3.10.2.4988404"
+          sdkmanager "platform-tools" "platforms;android-28" "build-tools;28.0.3" "ndk;21.4.7075529" "cmake;3.22.1"
       # Keep the legacy Gradle build on Java 8 after SDK installation.
       - uses: actions/setup-java@v4
         with:
