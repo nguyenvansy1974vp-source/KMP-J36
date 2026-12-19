@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
         title.setGravity(Gravity.CENTER_VERTICAL);
         title.setTextColor(0xFF4DD7F5);
         root.addView(title);
-        root.addView(text("NES và SNES đang được tích hợp thử nghiệm. Các hệ khác hiện mới là danh mục.", 13));
+        root.addView(text("NES, SNES, Game Boy, Game Boy Color và Game Boy Advance đang được tích hợp thử nghiệm. Các hệ khác hiện mới là danh mục.", 13));
 
         ScrollView scroll = new ScrollView(this);
         LinearLayout list = new LinearLayout(this);
@@ -72,6 +72,8 @@ public class MainActivity extends Activity {
                     String status = "Hệ này chưa có lõi chạy bên trong ứng dụng.";
                     if ("NES / Famicom".equals(system)) status = "NES dùng lõi FCEUmm trong bản thử nghiệm.";
                     if ("SNES / Super Famicom".equals(system)) status = "SNES dùng lõi Snes9x trong bản thử nghiệm.";
+                    if ("Game Boy".equals(system) || "Game Boy Color".equals(system) || "Game Boy Advance".equals(system))
+                        status = system + " dùng lõi mGBA trong bản thử nghiệm.";
                     new AlertDialog.Builder(this).setTitle(system)
                         .setMessage(status + "\n\nChọn tệp game nếu muốn thử.")
                         .setPositiveButton("Chọn tệp", (dialog, which) -> pickRom())
@@ -103,6 +105,8 @@ public class MainActivity extends Activity {
         String coreName = null;
         if ("NES / Famicom".equals(selectedSystem)) coreName = "libfceumm_libretro.so";
         if ("SNES / Super Famicom".equals(selectedSystem)) coreName = "libsnes9x_libretro.so";
+        if ("Game Boy".equals(selectedSystem) || "Game Boy Color".equals(selectedSystem) || "Game Boy Advance".equals(selectedSystem))
+            coreName = "libmgba_libretro.so";
         if (coreName != null) {
             java.io.File core = new java.io.File(getApplicationInfo().nativeLibraryDir, coreName);
             if (!core.exists()) {
