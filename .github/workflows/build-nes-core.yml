@@ -1,4 +1,4 @@
-name: Build J36 NES SNES and GB GBC GBA cores and APK
+name: Build J36 NES SNES GB GBC GBA and Sega 8-bit 16-bit APK
 
 on:
   push:
@@ -38,23 +38,28 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
 
-      - name: Fetch NES and SNES core sources
+      - name: Fetch emulator core sources
         run: |
           git clone --depth 1 https://github.com/libretro/libretro-fceumm.git fceumm
           git clone --depth 1 https://github.com/libretro/snes9x2005.git snes9x
           git clone --depth 1 --recurse-submodules https://github.com/sdhizumi/mgba-libretro.git mgba
-          test -f mgba/Makefile.libretro
+          git clone --depth 1 https://github.com/libretro/Genesis-Plus-GX.git genesis-plus-gx
           test -f fceumm/Makefile.libretro
           test -f snes9x/Makefile
+          test -f mgba/Makefile.libretro
+          test -f genesis-plus-gx/Makefile.libretro
+
+      - name: Configure Android ARMv7 toolchain
+        run: |
+          TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          echo "CC=$TOOLCHAIN/armv7a-linux-androideabi22-clang" >> "$GITHUB_ENV"
+          echo "CXX=$TOOLCHAIN/armv7a-linux-androideabi22-clang++" >> "$GITHUB_ENV"
+          echo "AR=$TOOLCHAIN/llvm-ar" >> "$GITHUB_ENV"
 
       - name: Build FCEUmm for Android ARMv7
         working-directory: fceumm
         run: |
           set -eux
-          TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
-          export CC="$TOOLCHAIN/armv7a-linux-androideabi22-clang"
-          export CXX="$TOOLCHAIN/armv7a-linux-androideabi22-clang++"
-          export AR="$TOOLCHAIN/llvm-ar"
           make -f Makefile.libretro clean platform=unix
           make -f Makefile.libretro platform=unix -j2
           test -f fceumm_libretro.so
@@ -65,35 +70,34 @@ jobs:
         working-directory: snes9x
         run: |
           set -eux
-          TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
-          export CC="$TOOLCHAIN/armv7a-linux-androideabi22-clang"
-          export CXX="$TOOLCHAIN/armv7a-linux-androideabi22-clang++"
-          export AR="$TOOLCHAIN/llvm-ar"
           make clean
           make -j2
           test -f snes9x2005_libretro.so
           cp snes9x2005_libretro.so ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro.so
 
-
       - name: Build mGBA for Game Boy family (Android ARMv7)
         working-directory: mgba
         run: |
           set -eux
-          TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
-          export CC="$TOOLCHAIN/armv7a-linux-androideabi22-clang"
-          export CXX="$TOOLCHAIN/armv7a-linux-androideabi22-clang++"
-          export AR="$TOOLCHAIN/llvm-ar"
-          # Android NDK already provides strtof_l; tell mGBA not to define a duplicate.
           sed -i '1i#define HAVE_STRTOF_L' src/util/formatting.c
           make -f Makefile.libretro clean platform=unix || true
           make -f Makefile.libretro platform=unix -j2
           test -f mgba_libretro.so
           cp mgba_libretro.so ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmgba_libretro.so
 
+      - name: Build Genesis Plus GX for Sega systems (Android ARMv7)
+        working-directory: genesis-plus-gx
+        run: |
+          set -eux
+          make -f Makefile.libretro clean platform=unix || true
+          make -f Makefile.libretro platform=unix -j2
+          test -f genesis_plus_gx_libretro.so
+          cp genesis_plus_gx_libretro.so ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libgenesis_plus_gx_libretro.so
+
       - name: Inspect native cores
         run: |
           set -eux
-          for CORE in J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmgba_libretro.so; do
+          for CORE in J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmgba_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libgenesis_plus_gx_libretro.so; do
             file "$CORE"
             readelf -h "$CORE"
             readelf -d "$CORE"
@@ -115,15 +119,17 @@ jobs:
           unzip -l "$APK" | grep 'lib/armeabi-v7a/libfceumm_libretro.so'
           unzip -l "$APK" | grep 'lib/armeabi-v7a/libsnes9x_libretro.so'
           unzip -l "$APK" | grep 'lib/armeabi-v7a/libmgba_libretro.so'
+          unzip -l "$APK" | grep 'lib/armeabi-v7a/libgenesis_plus_gx_libretro.so'
           unzip -l "$APK" | grep 'lib/armeabi-v7a/liblibretrodroid.so'
 
-      - name: Upload NES and SNES cores and APK
+      - name: Upload APK and native cores
         uses: actions/upload-artifact@v4
         with:
-          name: J36-MultiConsole-NES-SNES-GB-GBC-GBA-preview
+          name: J36-MultiConsole-NES-SNES-GB-GBC-GBA-Sega-preview
           path: |
             J36-MultiConsole/app/build/outputs/apk/debug/app-debug.apk
             J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
             J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro.so
             J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmgba_libretro.so
+            J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libgenesis_plus_gx_libretro.so
           if-no-files-found: error
