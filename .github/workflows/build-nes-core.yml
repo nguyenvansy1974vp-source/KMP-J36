@@ -42,7 +42,7 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/libretro/libretro-fceumm.git fceumm
           git clone --depth 1 https://github.com/libretro/snes9x2005.git snes9x
-          git clone --depth 1 --recurse-submodules https://github.com/libretro/mgba.git mgba
+          git clone --depth 1 --recurse-submodules https://github.com/sdhizumi/mgba-libretro.git mgba
           test -f mgba/Makefile.libretro
           test -f fceumm/Makefile.libretro
           test -f snes9x/Makefile
