@@ -12,7 +12,7 @@ import com.swordfish.libretrodroid.GLRetroViewData
 import com.swordfish.libretrodroid.ShaderConfig
 import java.io.File
 
-/** Libretro player for bundled NES and SNES cores. */
+/** Libretro player for the bundled NES, SNES, handheld and Sega cores. */
 class EmulationActivity : AppCompatActivity() {
     private var retroView: GLRetroView? = null
 
@@ -23,6 +23,7 @@ class EmulationActivity : AppCompatActivity() {
         val coreName = when (system) {
             "SNES / Super Famicom" -> "libsnes9x_libretro.so"
             "Game Boy", "Game Boy Color", "Game Boy Advance" -> "libmgba_libretro.so"
+            "Sega Master System", "Genesis / Mega Drive" -> "libgenesis_plus_gx_libretro.so"
             else -> "libfceumm_libretro.so"
         }
         val extension = when (system) {
@@ -30,6 +31,8 @@ class EmulationActivity : AppCompatActivity() {
             "Game Boy" -> "gb"
             "Game Boy Color" -> "gbc"
             "Game Boy Advance" -> "gba"
+            "Sega Master System" -> "sms"
+            "Genesis / Mega Drive" -> "md"
             else -> "nes"
         }
         val gameFile = File(filesDir, "current_game.$extension")
