@@ -102,6 +102,8 @@ jobs:
       - name: Build FinalBurn Neo for Arcade (Android ARMv7)
         run: |
           set -eux
+          # Expose POSIX large-file APIs required by libretro VFS on Android bionic.
+          sed -i '1i#define _POSIX_C_SOURCE 200809L' fbneo/src/burner/libretro/libretro-common/vfs/vfs_implementation.c
           make -C fbneo/src/burner/libretro clean platform=unix || true
           make -C fbneo/src/burner/libretro platform=unix -j2
           test -f fbneo/src/burner/libretro/fbneo_libretro.so
