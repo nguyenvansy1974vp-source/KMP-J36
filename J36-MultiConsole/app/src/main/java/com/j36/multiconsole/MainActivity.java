@@ -76,6 +76,8 @@ public class MainActivity extends Activity {
                         status = system + " dùng lõi mGBA trong bản thử nghiệm.";
                     if ("Sega Master System".equals(system) || "Genesis / Mega Drive".equals(system))
                         status = system + " dùng lõi Genesis Plus GX trong bản thử nghiệm.";
+                    if ("PC Engine / TurboGrafx-16".equals(system))
+                        status = "PC Engine dùng lõi Beetle PCE Fast trong bản thử nghiệm.";
                     new AlertDialog.Builder(this).setTitle(system)
                         .setMessage(status + "\n\nChọn tệp game nếu muốn thử.")
                         .setPositiveButton("Chọn tệp", (dialog, which) -> pickRom())
@@ -111,6 +113,8 @@ public class MainActivity extends Activity {
             coreName = "libmgba_libretro.so";
         if ("Sega Master System".equals(selectedSystem) || "Genesis / Mega Drive".equals(selectedSystem))
             coreName = "libgenesis_plus_gx_libretro.so";
+        if ("PC Engine / TurboGrafx-16".equals(selectedSystem))
+            coreName = "libmednafen_pce_fast_libretro.so";
         if (coreName != null) {
             java.io.File core = new java.io.File(getApplicationInfo().nativeLibraryDir, coreName);
             if (!core.exists()) {
