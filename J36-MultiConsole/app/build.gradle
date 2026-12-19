@@ -11,8 +11,12 @@ android {
         applicationId 'com.j36.multiconsole'
         minSdk 22
         targetSdk 28
-        versionCode 2
-        versionName '0.2.0-nes-preview'
+        versionCode 3
+        versionName '0.3.0-nes-preview'
+
+        ndk {
+            abiFilters 'armeabi-v7a'
+        }
     }
 
     compileOptions {
@@ -26,6 +30,6 @@ android {
 }
 
 dependencies {
-    implementation 'com.github.Swordfish90:LibretroDroid:0.14.0'
+    implementation 'com.github.swordfish90:libretrodroid:0.14.0'
     implementation 'androidx.appcompat:appcompat:1.7.0'
 }
