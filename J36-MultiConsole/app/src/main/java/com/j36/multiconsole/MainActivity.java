@@ -6,7 +6,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
-import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -53,9 +52,7 @@ public class MainActivity extends Activity {
         title.setGravity(Gravity.CENTER_VERTICAL);
         title.setTextColor(0xFF4DD7F5);
         root.addView(title);
-
-        TextView subtitle = text("Chọn hệ máy, sau đó chọn ROM để mở bằng trình giả lập tương thích đã cài.", 13);
-        root.addView(subtitle);
+        root.addView(text("NES đang được tích hợp thử nghiệm. Các hệ khác hiện mới là danh mục.", 13));
 
         ScrollView scroll = new ScrollView(this);
         LinearLayout list = new LinearLayout(this);
@@ -74,13 +71,13 @@ public class MainActivity extends Activity {
                 button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF243449));
                 button.setOnClickListener(v -> {
                     selectedSystem = system;
-                    CoreCatalog.SystemInfo info = CoreCatalog.get(system);
-                    String candidate = info == null ? "Chưa xác định" : info.candidate;
+                    String status = "Hệ này chưa có lõi chạy bên trong ứng dụng.";
+                    if ("NES / Famicom".equals(system)) {
+                        status = "NES đang được tích hợp thử nghiệm bằng LibretroDroid + FCEUmm. Cần bản build có lõi NES mới chơi được.";
+                    }
                     new AlertDialog.Builder(this)
                         .setTitle(system)
-                        .setMessage("Lõi dự kiến: " + candidate
-                            + "\\nTrạng thái: Chưa tích hợp lõi vào ứng dụng."
-                            + "\\n\\nBạn vẫn có thể chọn tệp để mở bằng một trình giả lập tương thích đã cài.")
+                        .setMessage(status + "\n\nBạn có thể chọn tệp game để thử.")
                         .setPositiveButton("Chọn tệp", (dialog, which) -> pickRom())
                         .setNegativeButton("Đóng", null)
                         .show();
@@ -92,10 +89,7 @@ public class MainActivity extends Activity {
         }
         scroll.addView(list);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-
-        TextView footer = text("Bản khởi đầu • Android 5.1+ • Tay cầm J36", 11);
-        footer.setGravity(Gravity.CENTER);
-        root.addView(footer);
+        root.addView(text("Bản thử nghiệm • Android 5.1+ • J36 Ultra", 11));
         setContentView(root);
     }
 
@@ -114,13 +108,30 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != PICK_ROM || resultCode != RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
+
+        if ("NES / Famicom".equals(selectedSystem)) {
+            java.io.File core = new java.io.File(getApplicationInfo().nativeLibraryDir, "libfceumm_libretro.so");
+            if (!core.exists()) {
+                new AlertDialog.Builder(this)
+                    .setTitle("Chưa có lõi NES trong APK")
+                    .setMessage("Bản build hiện tại chưa đóng gói được FCEUmm. Chưa thể chạy game NES trong ứng dụng.")
+                    .setPositiveButton("Đóng", null).show();
+                return;
+            }
+            Intent play = new Intent(this, EmulationActivity.class);
+            play.setData(uri);
+            play.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(play);
+            return;
+        }
+
         Intent open = new Intent(Intent.ACTION_VIEW);
         open.setDataAndType(uri, "*/*");
         open.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         if (getPackageManager().queryIntentActivities(open, 0).isEmpty()) {
             new AlertDialog.Builder(this)
-                .setTitle("Chưa tìm thấy trình giả lập")
-                .setMessage("Không có ứng dụng nào nhận được tệp này. J36 MultiConsole hiện chưa tích hợp lõi giả lập bên trong; hãy cài một trình giả lập tương thích rồi thử lại.")
+                .setTitle("Chưa có trình giả lập phù hợp")
+                .setMessage("Hệ này chưa được tích hợp lõi bên trong J36 MultiConsole.")
                 .setPositiveButton("Đóng", null).show();
             return;
         }
