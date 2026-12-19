@@ -17,11 +17,13 @@ public class MainActivity extends Activity {
     private String selectedSystem = "NES / Famicom";
 
     private final String[][] systems = {
-        {"8-BIT", "NES / Famicom"},
-        {"16-BIT", "SNES / Super Famicom", "Sega Master System", "Genesis / Mega Drive", "PC Engine / TurboGrafx-16"},
-        {"ARCADE", "CPS1", "CPS2", "CPS3", "Neo Geo MVS / AES", "MAME", "FBNeo"},
-        {"CONSOLE", "PlayStation 1", "Nintendo 64", "Dreamcast", "PlayStation 2", "GameCube"},
-        {"HANDHELD", "Game Boy", "Game Boy Color", "Game Boy Advance", "Nintendo DS", "Nintendo 3DS", "PSP"}
+        {"NINTENDO", "NES / Famicom", "SNES / Super Famicom", "Nintendo 64", "Nintendo DS", "Nintendo 3DS", "GameCube", "Wii", "Game Boy", "Game Boy Color", "Game Boy Advance", "Pokémon Mini", "Virtual Boy"},
+        {"SEGA", "Sega Master System", "Genesis / Mega Drive", "Dreamcast"},
+        {"SONY", "PlayStation 1", "PlayStation 2", "PSP"},
+        {"ARCADE / NEO GEO", "CPS1", "CPS2", "CPS3", "Neo Geo MVS / AES", "Neo Geo CD", "Neo Geo Pocket Color", "MAME", "FBNeo"},
+        {"ATARI", "Atari 2600", "Atari 7800", "Atari Jaguar"},
+        {"COMPUTER / OTHER", "3DO", "Commodore Amiga", "FM Towns Marty", "GamePark GP32", "J2ME", "MSX", "MSX2", "MS-DOS", "MUGEN", "OpenBOR", "Ouya", "NEC PC-9801", "NEC PC-FX", "Philips CD-i", "Nokia N-Gage"},
+        {"NEC / PC ENGINE", "PC Engine / TurboGrafx-16", "TurboGrafx CD"}
     };
 
     @Override public void onCreate(Bundle state) {
@@ -51,7 +53,7 @@ public class MainActivity extends Activity {
         title.setGravity(Gravity.CENTER_VERTICAL);
         title.setTextColor(0xFF4DD7F5);
         root.addView(title);
-        root.addView(text("NES, SNES, Game Boy, Sega, PC Engine và Arcade (FBNeo) đang được tích hợp thử nghiệm. Các hệ khác hiện mới là danh mục.", 13));
+        root.addView(text("Danh mục hệ máy được mở rộng theo ROMsFun. Chỉ những hệ có lõi được đóng gói và kiểm thử mới chạy được; các hệ còn lại đang nằm trong kế hoạch tích hợp.", 13));
 
         ScrollView scroll = new ScrollView(this);
         LinearLayout list = new LinearLayout(this);
