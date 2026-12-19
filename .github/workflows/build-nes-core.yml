@@ -92,6 +92,8 @@ jobs:
         run: |
           set -eux
           make clean platform=unix || true
+          # Android's bionic libc does not provide a separate librt.
+          sed -i 's/-lrt//g' Makefile
           make platform=unix -j2
           test -f mednafen_pce_fast_libretro.so
           cp mednafen_pce_fast_libretro.so ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmednafen_pce_fast_libretro.so
