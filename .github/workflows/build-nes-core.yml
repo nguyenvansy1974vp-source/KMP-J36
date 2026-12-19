@@ -39,18 +39,22 @@ jobs:
           git clone --depth 1 https://github.com/libretro/libretro-fceumm.git fceumm
           test -f fceumm/Makefile.libretro
 
-      - name: Build FCEUmm for Android
+      - name: Build FCEUmm for Android ARMv7
         working-directory: fceumm
         run: |
           set -eux
-          make -f Makefile.libretro clean platform=android || true
-          make -f Makefile.libretro platform=android -j2
-          CORE="$(find . -type f \\( -name '*fceumm*android*.so' -o -name 'fceumm_libretro.so' \\) | head -n 1)"
-          test -n "$CORE"
+          TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CC="$TOOLCHAIN/armv7a-linux-androideabi22-clang"
+          export CXX="$TOOLCHAIN/armv7a-linux-androideabi22-clang++"
+          export AR="$TOOLCHAIN/llvm-ar"
+          make -f Makefile.libretro clean platform=unix
+          make -f Makefile.libretro platform=unix -j2
+          test -f fceumm_libretro.so
           mkdir -p ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a
-          cp "$CORE" ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
+          cp fceumm_libretro.so ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
           file ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
           readelf -h ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
+          readelf -d ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -60,6 +64,13 @@ jobs:
       - name: Build debug APK
         working-directory: J36-MultiConsole
         run: gradle assembleDebug --no-daemon
+
+      - name: Verify APK contents
+        run: |
+          APK="J36-MultiConsole/app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK"
+          unzip -l "$APK" | grep 'lib/armeabi-v7a/libfceumm_libretro.so'
+          unzip -l "$APK" | grep 'lib/armeabi-v7a/liblibretrodroid.so'
 
       - name: Upload NES core and APK
         uses: actions/upload-artifact@v4
