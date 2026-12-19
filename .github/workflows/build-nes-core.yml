@@ -1,4 +1,4 @@
-name: Build J36 MultiConsole APK with PC Engine
+name: Build J36 MultiConsole APK with PS1 and existing cores
 
 on:
   push:
@@ -43,12 +43,14 @@ jobs:
           git clone --depth 1 https://github.com/libretro/Genesis-Plus-GX.git genesis-plus-gx
           git clone --depth 1 https://github.com/libretro/beetle-pce-fast-libretro.git beetle-pce
           git clone --depth 1 https://github.com/libretro/FBNeo.git fbneo
+          git clone --depth 1 https://github.com/libretro/pcsx_rearmed.git pcsx-rearmed
           test -f fceumm/Makefile.libretro
           test -f snes9x/Makefile
           test -f mgba/Makefile.libretro
           test -f genesis-plus-gx/Makefile.libretro
           test -f beetle-pce/Makefile
           test -f fbneo/src/burner/libretro/Makefile
+          test -f pcsx-rearmed/Makefile.libretro
       - name: Configure Android ARMv7 toolchain
         run: |
           TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
@@ -110,10 +112,18 @@ jobs:
           make -C fbneo/src/burner/libretro platform=unix -j2
           test -f fbneo/src/burner/libretro/fbneo_libretro.so
           cp fbneo/src/burner/libretro/fbneo_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfbneo_libretro.so
+      - name: Build PCSX-ReARMed for PlayStation 1 (Android ARMv7)
+        working-directory: pcsx-rearmed
+        run: |
+          set -eux
+          make -f Makefile.libretro clean platform=unix || true
+          make -f Makefile.libretro platform=unix -j2
+          test -f pcsx_rearmed_libretro.so
+          cp pcsx_rearmed_libretro.so ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libpcsx_rearmed_libretro.so
       - name: Inspect native cores
         run: |
           set -eux
-          for CORE in J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmgba_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libgenesis_plus_gx_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmednafen_pce_fast_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfbneo_libretro.so; do
+          for CORE in J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmgba_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libgenesis_plus_gx_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmednafen_pce_fast_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfbneo_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libpcsx_rearmed_libretro.so; do
             file "$CORE"
             readelf -h "$CORE"
             readelf -d "$CORE"
@@ -129,13 +139,13 @@ jobs:
         run: |
           APK="J36-MultiConsole/app/build/outputs/apk/debug/app-debug.apk"
           test -f "$APK"
-          for CORE in libfceumm_libretro.so libsnes9x_libretro.so libmgba_libretro.so libgenesis_plus_gx_libretro.so libmednafen_pce_fast_libretro.so libfbneo_libretro.so liblibretrodroid.so; do
+          for CORE in libfceumm_libretro.so libsnes9x_libretro.so libmgba_libretro.so libgenesis_plus_gx_libretro.so libmednafen_pce_fast_libretro.so libfbneo_libretro.so libpcsx_rearmed_libretro.so liblibretrodroid.so; do
             unzip -l "$APK" | grep "lib/armeabi-v7a/$CORE"
           done
       - name: Upload APK and native cores
         uses: actions/upload-artifact@v4
         with:
-          name: J36-MultiConsole-NES-SNES-GB-GBC-GBA-Sega-PC-Engine-Arcade-preview
+          name: J36-MultiConsole-NES-SNES-GB-GBC-GBA-Sega-PC-Engine-Arcade-PS1-preview
           path: |
             J36-MultiConsole/app/build/outputs/apk/debug/app-debug.apk
             J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
@@ -144,4 +154,5 @@ jobs:
             J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libgenesis_plus_gx_libretro.so
             J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmednafen_pce_fast_libretro.so
             J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfbneo_libretro.so
+            J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libpcsx_rearmed_libretro.so
           if-no-files-found: error
