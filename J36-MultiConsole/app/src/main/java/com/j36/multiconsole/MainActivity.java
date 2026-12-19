@@ -47,17 +47,15 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(18), dp(12), dp(18), dp(12));
         root.setBackgroundColor(0xFF101827);
-
         TextView title = text("J36 MULTICONSOLE", 25);
         title.setGravity(Gravity.CENTER_VERTICAL);
         title.setTextColor(0xFF4DD7F5);
         root.addView(title);
-        root.addView(text("NES đang được tích hợp thử nghiệm. Các hệ khác hiện mới là danh mục.", 13));
+        root.addView(text("NES và SNES đang được tích hợp thử nghiệm. Các hệ khác hiện mới là danh mục.", 13));
 
         ScrollView scroll = new ScrollView(this);
         LinearLayout list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
-
         for (String[] group : systems) {
             TextView heading = text(group[0], 12);
             heading.setTextColor(0xFF4DD7F5);
@@ -72,15 +70,12 @@ public class MainActivity extends Activity {
                 button.setOnClickListener(v -> {
                     selectedSystem = system;
                     String status = "Hệ này chưa có lõi chạy bên trong ứng dụng.";
-                    if ("NES / Famicom".equals(system)) {
-                        status = "NES đang được tích hợp thử nghiệm bằng LibretroDroid + FCEUmm. Cần bản build có lõi NES mới chơi được.";
-                    }
-                    new AlertDialog.Builder(this)
-                        .setTitle(system)
-                        .setMessage(status + "\n\nBạn có thể chọn tệp game để thử.")
+                    if ("NES / Famicom".equals(system)) status = "NES dùng lõi FCEUmm trong bản thử nghiệm.";
+                    if ("SNES / Super Famicom".equals(system)) status = "SNES dùng lõi Snes9x trong bản thử nghiệm.";
+                    new AlertDialog.Builder(this).setTitle(system)
+                        .setMessage(status + "\n\nChọn tệp game nếu muốn thử.")
                         .setPositiveButton("Chọn tệp", (dialog, which) -> pickRom())
-                        .setNegativeButton("Đóng", null)
-                        .show();
+                        .setNegativeButton("Đóng", null).show();
                 });
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(48));
                 lp.bottomMargin = dp(5);
@@ -97,48 +92,34 @@ public class MainActivity extends Activity {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
-        try {
-            startActivityForResult(intent, PICK_ROM);
-        } catch (Exception e) {
-            Toast.makeText(this, "Không mở được trình chọn tệp.", Toast.LENGTH_LONG).show();
-        }
+        try { startActivityForResult(intent, PICK_ROM); }
+        catch (Exception e) { Toast.makeText(this, "Không mở được trình chọn tệp.", Toast.LENGTH_LONG).show(); }
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != PICK_ROM || resultCode != RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
-
-        if ("NES / Famicom".equals(selectedSystem)) {
-            java.io.File core = new java.io.File(getApplicationInfo().nativeLibraryDir, "libfceumm_libretro.so");
+        String coreName = null;
+        if ("NES / Famicom".equals(selectedSystem)) coreName = "libfceumm_libretro.so";
+        if ("SNES / Super Famicom".equals(selectedSystem)) coreName = "libsnes9x_libretro.so";
+        if (coreName != null) {
+            java.io.File core = new java.io.File(getApplicationInfo().nativeLibraryDir, coreName);
             if (!core.exists()) {
-                new AlertDialog.Builder(this)
-                    .setTitle("Chưa có lõi NES trong APK")
-                    .setMessage("Bản build hiện tại chưa đóng gói được FCEUmm. Chưa thể chạy game NES trong ứng dụng.")
+                new AlertDialog.Builder(this).setTitle("Chưa có lõi trong APK")
+                    .setMessage("Bản APK này chưa đóng gói lõi cho " + selectedSystem + ".")
                     .setPositiveButton("Đóng", null).show();
                 return;
             }
             Intent play = new Intent(this, EmulationActivity.class);
             play.setData(uri);
+            play.putExtra("system", selectedSystem);
             play.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(play);
             return;
         }
-
-        Intent open = new Intent(Intent.ACTION_VIEW);
-        open.setDataAndType(uri, "*/*");
-        open.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        if (getPackageManager().queryIntentActivities(open, 0).isEmpty()) {
-            new AlertDialog.Builder(this)
-                .setTitle("Chưa có trình giả lập phù hợp")
-                .setMessage("Hệ này chưa được tích hợp lõi bên trong J36 MultiConsole.")
-                .setPositiveButton("Đóng", null).show();
-            return;
-        }
-        try {
-            startActivity(Intent.createChooser(open, "Mở game " + selectedSystem + " bằng"));
-        } catch (Exception e) {
-            Toast.makeText(this, "Không thể mở tệp bằng ứng dụng khác.", Toast.LENGTH_LONG).show();
-        }
+        new AlertDialog.Builder(this).setTitle("Chưa tích hợp lõi")
+            .setMessage("Hệ này hiện mới có trong danh mục, chưa thể chạy game bên trong ứng dụng.")
+            .setPositiveButton("Đóng", null).show();
     }
 }
