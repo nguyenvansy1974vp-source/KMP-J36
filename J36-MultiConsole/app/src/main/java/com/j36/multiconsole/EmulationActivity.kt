@@ -12,42 +12,36 @@ import com.swordfish.libretrodroid.GLRetroViewData
 import com.swordfish.libretrodroid.ShaderConfig
 import java.io.File
 
-/**
- * NES preview player. Requires libfceumm_libretro.so in jniLibs for the
- * device ABI. The user supplies the game file; no ROMs are bundled.
- */
+/** Libretro player for bundled NES and SNES cores. */
 class EmulationActivity : AppCompatActivity() {
     private var retroView: GLRetroView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        val source: Uri = intent.data ?: run {
-            finish()
-            return
+        val source: Uri = intent.data ?: run { finish(); return }
+        val system = intent.getStringExtra("system") ?: "NES / Famicom"
+        val coreName = when (system) {
+            "SNES / Super Famicom" -> "libsnes9x_libretro.so"
+            else -> "libfceumm_libretro.so"
         }
-
-        val gameFile = File(filesDir, "current_nes_game.nes")
+        val extension = if (coreName.startsWith("libsnes")) "sfc" else "nes"
+        val gameFile = File(filesDir, "current_game.$extension")
         try {
             contentResolver.openInputStream(source)?.use { input ->
                 gameFile.outputStream().use { output -> input.copyTo(output) }
             } ?: throw IllegalStateException("Không đọc được tệp game")
         } catch (error: Exception) {
-            setContentView(TextView(this).apply {
-                text = "Không mở được tệp game: ${error.message ?: "lỗi đọc tệp"}"
-                textSize = 18f
-            })
+            showError("Không mở được tệp game: ${error.message ?: "lỗi đọc tệp"}")
             return
         }
 
         val data = GLRetroViewData(this).apply {
-            coreFilePath = "libfceumm_libretro.so"
+            coreFilePath = coreName
             gameFilePath = gameFile.absolutePath
             systemDirectory = File(filesDir, "system").apply { mkdirs() }.absolutePath
             savesDirectory = File(filesDir, "saves").apply { mkdirs() }.absolutePath
             shader = ShaderConfig.Default
         }
-
         try {
             retroView = GLRetroView(this, data)
             lifecycle.addObserver(retroView!!)
@@ -58,11 +52,12 @@ class EmulationActivity : AppCompatActivity() {
                 ))
             })
         } catch (error: Exception) {
-            setContentView(TextView(this).apply {
-                text = "Chưa khởi động được lõi NES: ${error.message ?: "lỗi không xác định"}"
-                textSize = 18f
-            })
+            showError("Không khởi động được lõi $system: ${error.message ?: "lỗi không xác định"}")
         }
+    }
+
+    private fun showError(message: String) {
+        setContentView(TextView(this).apply { text = message; textSize = 18f })
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -76,20 +71,13 @@ class EmulationActivity : AppCompatActivity() {
     }
 
     override fun onGenericMotionEvent(event: MotionEvent): Boolean {
-        val view = retroView
-        if (view != null) {
-            view.sendMotionEvent(
-                GLRetroView.MOTION_SOURCE_DPAD,
+        retroView?.let { view ->
+            view.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD,
                 event.getAxisValue(MotionEvent.AXIS_HAT_X),
-                event.getAxisValue(MotionEvent.AXIS_HAT_Y),
-                0
-            )
-            view.sendMotionEvent(
-                GLRetroView.MOTION_SOURCE_ANALOG_LEFT,
+                event.getAxisValue(MotionEvent.AXIS_HAT_Y), 0)
+            view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT,
                 event.getAxisValue(MotionEvent.AXIS_X),
-                event.getAxisValue(MotionEvent.AXIS_Y),
-                0
-            )
+                event.getAxisValue(MotionEvent.AXIS_Y), 0)
         }
         return super.onGenericMotionEvent(event)
     }
