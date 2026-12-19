@@ -24,6 +24,7 @@ class EmulationActivity : AppCompatActivity() {
             "SNES / Super Famicom" -> "libsnes9x_libretro.so"
             "Game Boy", "Game Boy Color", "Game Boy Advance" -> "libmgba_libretro.so"
             "Sega Master System", "Genesis / Mega Drive" -> "libgenesis_plus_gx_libretro.so"
+            "PC Engine / TurboGrafx-16" -> "libmednafen_pce_fast_libretro.so"
             else -> "libfceumm_libretro.so"
         }
         val extension = when (system) {
@@ -33,6 +34,7 @@ class EmulationActivity : AppCompatActivity() {
             "Game Boy Advance" -> "gba"
             "Sega Master System" -> "sms"
             "Genesis / Mega Drive" -> "md"
+            "PC Engine / TurboGrafx-16" -> "pce"
             else -> "nes"
         }
         val gameFile = File(filesDir, "current_game.$extension")
