@@ -68,8 +68,8 @@ jobs:
           export CC="$TOOLCHAIN/armv7a-linux-androideabi22-clang"
           export CXX="$TOOLCHAIN/armv7a-linux-androideabi22-clang++"
           export AR="$TOOLCHAIN/llvm-ar"
-          make -f Makefile.libretro clean platform=unix
-          make -f Makefile.libretro platform=unix -j2
+          make clean
+          make -j2
           test -f snes9x2005_libretro.so
           cp snes9x2005_libretro.so ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro.so
 
