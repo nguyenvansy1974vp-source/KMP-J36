@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
         title.setGravity(Gravity.CENTER_VERTICAL);
         title.setTextColor(0xFF4DD7F5);
         root.addView(title);
-        root.addView(text("NES, SNES, Game Boy, Game Boy Color, Game Boy Advance, Sega Master System và Mega Drive đang được tích hợp thử nghiệm. Các hệ khác hiện mới là danh mục.", 13));
+        root.addView(text("NES, SNES, Game Boy, Sega, PC Engine và Arcade (FBNeo) đang được tích hợp thử nghiệm. Các hệ khác hiện mới là danh mục.", 13));
 
         ScrollView scroll = new ScrollView(this);
         LinearLayout list = new LinearLayout(this);
@@ -78,6 +78,8 @@ public class MainActivity extends Activity {
                         status = system + " dùng lõi Genesis Plus GX trong bản thử nghiệm.";
                     if ("PC Engine / TurboGrafx-16".equals(system))
                         status = "PC Engine dùng lõi Beetle PCE Fast trong bản thử nghiệm.";
+                    if ("CPS1".equals(system) || "CPS2".equals(system) || "CPS3".equals(system) || "Neo Geo MVS / AES".equals(system) || "MAME".equals(system) || "FBNeo".equals(system))
+                        status = system + " sử dụng lõi FinalBurn Neo (FBNeo) trong bản thử nghiệm. Khả năng tương thích tùy bộ ROM.";
                     new AlertDialog.Builder(this).setTitle(system)
                         .setMessage(status + "\n\nChọn tệp game nếu muốn thử.")
                         .setPositiveButton("Chọn tệp", (dialog, which) -> pickRom())
@@ -115,6 +117,8 @@ public class MainActivity extends Activity {
             coreName = "libgenesis_plus_gx_libretro.so";
         if ("PC Engine / TurboGrafx-16".equals(selectedSystem))
             coreName = "libmednafen_pce_fast_libretro.so";
+        if ("CPS1".equals(selectedSystem) || "CPS2".equals(selectedSystem) || "CPS3".equals(selectedSystem) || "Neo Geo MVS / AES".equals(selectedSystem) || "MAME".equals(selectedSystem) || "FBNeo".equals(selectedSystem))
+            coreName = "libfbneo_libretro.so";
         if (coreName != null) {
             java.io.File core = new java.io.File(getApplicationInfo().nativeLibraryDir, coreName);
             if (!core.exists()) {
