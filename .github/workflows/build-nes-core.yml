@@ -1,4 +1,4 @@
-name: Build J36 NES core and APK
+name: Build J36 NES and SNES cores and APK
 
 on:
   push:
@@ -39,10 +39,12 @@ jobs:
           echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/26.3.11579264" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_ROOT=$SDK_ROOT/ndk/26.3.11579264" >> "$GITHUB_ENV"
 
-      - name: Fetch FCEUmm source
+      - name: Fetch NES and SNES core sources
         run: |
           git clone --depth 1 https://github.com/libretro/libretro-fceumm.git fceumm
+          git clone --depth 1 https://github.com/libretro/snes9x.git snes9x
           test -f fceumm/Makefile.libretro
+          test -f snes9x/Makefile.libretro
 
       - name: Build FCEUmm for Android ARMv7
         working-directory: fceumm
@@ -57,9 +59,28 @@ jobs:
           test -f fceumm_libretro.so
           mkdir -p ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a
           cp fceumm_libretro.so ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
-          file ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
-          readelf -h ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
-          readelf -d ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
+
+      - name: Build Snes9x for Android ARMv7
+        working-directory: snes9x
+        run: |
+          set -eux
+          TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CC="$TOOLCHAIN/armv7a-linux-androideabi22-clang"
+          export CXX="$TOOLCHAIN/armv7a-linux-androideabi22-clang++"
+          export AR="$TOOLCHAIN/llvm-ar"
+          make -f Makefile.libretro clean platform=unix
+          make -f Makefile.libretro platform=unix -j2
+          test -f snes9x_libretro.so
+          cp snes9x_libretro.so ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro.so
+
+      - name: Inspect native cores
+        run: |
+          set -eux
+          for CORE in J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro.so; do
+            file "$CORE"
+            readelf -h "$CORE"
+            readelf -d "$CORE"
+          done
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -75,13 +96,15 @@ jobs:
           APK="J36-MultiConsole/app/build/outputs/apk/debug/app-debug.apk"
           test -f "$APK"
           unzip -l "$APK" | grep 'lib/armeabi-v7a/libfceumm_libretro.so'
+          unzip -l "$APK" | grep 'lib/armeabi-v7a/libsnes9x_libretro.so'
           unzip -l "$APK" | grep 'lib/armeabi-v7a/liblibretrodroid.so'
 
-      - name: Upload NES core and APK
+      - name: Upload NES and SNES cores and APK
         uses: actions/upload-artifact@v4
         with:
-          name: J36-MultiConsole-NES-test
+          name: J36-MultiConsole-NES-SNES-preview
           path: |
             J36-MultiConsole/app/build/outputs/apk/debug/app-debug.apk
             J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
+            J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro.so
           if-no-files-found: error
