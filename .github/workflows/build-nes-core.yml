@@ -42,7 +42,7 @@ jobs:
       - name: Fetch NES and SNES core sources
         run: |
           git clone --depth 1 https://github.com/libretro/libretro-fceumm.git fceumm
-          git clone --depth 1 https://github.com/libretro/snes9x.git snes9x
+          git clone --depth 1 https://github.com/libretro/snes9x2005.git snes9x
           test -f fceumm/Makefile.libretro
           test -f snes9x/Makefile.libretro
 
@@ -70,8 +70,8 @@ jobs:
           export AR="$TOOLCHAIN/llvm-ar"
           make -f Makefile.libretro clean platform=unix
           make -f Makefile.libretro platform=unix -j2
-          test -f snes9x_libretro.so
-          cp snes9x_libretro.so ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro.so
+          test -f snes9x2005_libretro.so
+          cp snes9x2005_libretro.so ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro.so
 
       - name: Inspect native cores
         run: |
