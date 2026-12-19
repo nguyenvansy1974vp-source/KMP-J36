@@ -23,6 +23,8 @@ jobs:
           mkdir -p /tmp/kmp-j36-source
           unzip -q KMP_J36_v3.4_upload_ready.zip -d /tmp/kmp-j36-source
           rsync -a --exclude='.gitignore' /tmp/kmp-j36-source/ ./
+          # Match the CMake package available on current GitHub-hosted Android SDK images.
+          find . -name build.gradle -type f -print0 | xargs -0 -r sed -i 's/3\.10\.2/3.22.1/g'
           test -f scripts/build-local-debug.sh
           test -f scripts/fetch-libretro-header.sh
           test -f .github/workflows/android-build.yml
@@ -39,7 +41,7 @@ jobs:
       - name: Install Android build components
         run: |
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platform-tools" "platforms;android-28" "build-tools;28.0.3" "ndk;21.4.7075529" "cmake;3.10.2"
+          sdkmanager "platform-tools" "platforms;android-28" "build-tools;28.0.3" "ndk;21.4.7075529" "cmake;3.22.1"
       # Keep the legacy Gradle build on Java 8 after SDK installation.
       - uses: actions/setup-java@v4
         with:
