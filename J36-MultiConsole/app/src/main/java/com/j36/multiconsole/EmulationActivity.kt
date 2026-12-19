@@ -22,6 +22,7 @@ class EmulationActivity : AppCompatActivity() {
         val system = intent.getStringExtra("system") ?: "NES / Famicom"
         val coreName = when (system) {
             "SNES / Super Famicom" -> "libsnes9x_libretro.so"
+            "PlayStation 1" -> "libpcsx_rearmed_libretro.so"
             "Game Boy", "Game Boy Color", "Game Boy Advance" -> "libmgba_libretro.so"
             "Sega Master System", "Genesis / Mega Drive" -> "libgenesis_plus_gx_libretro.so"
             "PC Engine / TurboGrafx-16" -> "libmednafen_pce_fast_libretro.so"
@@ -30,6 +31,7 @@ class EmulationActivity : AppCompatActivity() {
         }
         val extension = when (system) {
             "SNES / Super Famicom" -> "sfc"
+            "PlayStation 1" -> "cue"
             "Game Boy" -> "gb"
             "Game Boy Color" -> "gbc"
             "Game Boy Advance" -> "gba"
