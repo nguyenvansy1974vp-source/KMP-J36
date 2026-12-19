@@ -47,6 +47,30 @@ public final class CoreCatalog {
         add("Nintendo DS", "nds", "melonDS");
         add("Nintendo 3DS", "3ds,cia", "Not targeted for initial Android 5.1 release");
         add("PSP", "iso,cso,pbp", "PPSSPP integration (separate evaluation)");
+        add("3DO", "iso,bin,cue", "Opera / 4DO (evaluation required)");
+        add("Atari 2600", "a26,bin", "Stella");
+        add("Atari 7800", "a78,bin", "ProSystem");
+        add("Atari Jaguar", "j64,jag,rom", "Virtual Jaguar");
+        add("Commodore Amiga", "adf,adz,dms", "PUAE");
+        add("FM Towns Marty", "cue,iso,bin", "MAME / Tsugaru (evaluation required)");
+        add("GamePark GP32", "smc", "GeePee32 (evaluation required)");
+        add("J2ME", "jar", "J2ME Loader (separate runtime evaluation)");
+        add("MSX", "rom,cas,dsk", "blueMSX");
+        add("MSX2", "rom,cas,dsk", "blueMSX");
+        add("MS-DOS", "exe,com,bat", "DOSBox");
+        add("MUGEN", "zip,def", "Standalone engine; not a Libretro core");
+        add("OpenBOR", "pak", "OpenBOR engine");
+        add("Ouya", "apk", "Android app compatibility; not a ROM core");
+        add("NEC PC-9801", "fdi,hdi,nhd", "Neko Project II");
+        add("NEC PC-FX", "cue,iso", "Mednafen PC-FX");
+        add("TurboGrafx CD", "cue,ccd,iso", "Beetle PCE Fast (CD support evaluation)");
+        add("Neo Geo CD", "cue,iso,chd", "FBNeo / NeoCD (evaluation required)");
+        add("Neo Geo Pocket Color", "ngc,ngp", "Mednafen NGPC");
+        add("Pokémon Mini", "min", "Potator");
+        add("Virtual Boy", "vb", "Beetle VB");
+        add("Wii", "iso,wbfs", "Dolphin (not targeted for Android 5.1 initial build)");
+        add("Philips CD-i", "chd,iso", "MAME / CD-i (evaluation required)");
+        add("Nokia N-Gage", "blz", "Platform-specific runtime (evaluation required)");
     }
 
     private static void add(String name, String extensions, String candidate) {
