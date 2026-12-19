@@ -25,25 +25,24 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK and NDK
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - name: Install Android platform and NDK
         run: |
           set -eux
-          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
-          test -x "$SDKMANAGER"
-          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
-          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses || true
-          "$SDKMANAGER" --sdk_root="$SDK_ROOT" 'platforms;android-34' 'build-tools;34.0.0' 'ndk;26.3.11579264'
-          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/26.3.11579264" >> "$GITHUB_ENV"
-          echo "ANDROID_NDK_ROOT=$SDK_ROOT/ndk/26.3.11579264" >> "$GITHUB_ENV"
+          yes | sdkmanager --licenses || true
+          sdkmanager 'platforms;android-34' 'build-tools;34.0.0' 'ndk;26.3.11579264'
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
 
       - name: Fetch NES and SNES core sources
         run: |
           git clone --depth 1 https://github.com/libretro/libretro-fceumm.git fceumm
           git clone --depth 1 https://github.com/libretro/snes9x2005.git snes9x
-          git clone --depth 1 --recurse-submodules https://github.com/libretro/libretro-mgba.git mgba
+          git clone --depth 1 --recurse-submodules https://github.com/libretro/mgba.git mgba
           test -f mgba/Makefile.libretro
           test -f fceumm/Makefile.libretro
           test -f snes9x/Makefile
