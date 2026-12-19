@@ -72,6 +72,7 @@ public class MainActivity extends Activity {
                     String status = "Hệ này chưa có lõi chạy bên trong ứng dụng.";
                     if ("NES / Famicom".equals(system)) status = "NES dùng lõi FCEUmm trong bản thử nghiệm.";
                     if ("SNES / Super Famicom".equals(system)) status = "SNES dùng lõi Snes9x trong bản thử nghiệm.";
+                    if ("PlayStation 1".equals(system)) status = "PlayStation 1 dùng lõi PCSX-ReARMed trong bản thử nghiệm. Cần tệp game dạng .cue/.bin và BIOS hợp pháp nếu game yêu cầu.";
                     if ("Game Boy".equals(system) || "Game Boy Color".equals(system) || "Game Boy Advance".equals(system))
                         status = system + " dùng lõi mGBA trong bản thử nghiệm.";
                     if ("Sega Master System".equals(system) || "Genesis / Mega Drive".equals(system))
@@ -111,6 +112,7 @@ public class MainActivity extends Activity {
         String coreName = null;
         if ("NES / Famicom".equals(selectedSystem)) coreName = "libfceumm_libretro.so";
         if ("SNES / Super Famicom".equals(selectedSystem)) coreName = "libsnes9x_libretro.so";
+        if ("PlayStation 1".equals(selectedSystem)) coreName = "libpcsx_rearmed_libretro.so";
         if ("Game Boy".equals(selectedSystem) || "Game Boy Color".equals(selectedSystem) || "Game Boy Advance".equals(selectedSystem))
             coreName = "libmgba_libretro.so";
         if ("Sega Master System".equals(selectedSystem) || "Genesis / Mega Drive".equals(selectedSystem))
