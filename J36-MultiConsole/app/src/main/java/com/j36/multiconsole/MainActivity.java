@@ -74,7 +74,16 @@ public class MainActivity extends Activity {
                 button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF243449));
                 button.setOnClickListener(v -> {
                     selectedSystem = system;
-                    pickRom();
+                    CoreCatalog.SystemInfo info = CoreCatalog.get(system);
+                    String candidate = info == null ? "Chưa xác định" : info.candidate;
+                    new AlertDialog.Builder(this)
+                        .setTitle(system)
+                        .setMessage("Lõi dự kiến: " + candidate
+                            + "\\nTrạng thái: Chưa tích hợp lõi vào ứng dụng."
+                            + "\\n\\nBạn vẫn có thể chọn tệp để mở bằng một trình giả lập tương thích đã cài.")
+                        .setPositiveButton("Chọn tệp", (dialog, which) -> pickRom())
+                        .setNegativeButton("Đóng", null)
+                        .show();
                 });
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(48));
                 lp.bottomMargin = dp(5);
@@ -108,13 +117,17 @@ public class MainActivity extends Activity {
         Intent open = new Intent(Intent.ACTION_VIEW);
         open.setDataAndType(uri, "*/*");
         open.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        if (getPackageManager().queryIntentActivities(open, 0).isEmpty()) {
+            new AlertDialog.Builder(this)
+                .setTitle("Chưa tìm thấy trình giả lập")
+                .setMessage("Không có ứng dụng nào nhận được tệp này. J36 MultiConsole hiện chưa tích hợp lõi giả lập bên trong; hãy cài một trình giả lập tương thích rồi thử lại.")
+                .setPositiveButton("Đóng", null).show();
+            return;
+        }
         try {
             startActivity(Intent.createChooser(open, "Mở game " + selectedSystem + " bằng"));
         } catch (Exception e) {
-            new AlertDialog.Builder(this)
-                .setTitle("Chưa có trình giả lập phù hợp")
-                .setMessage("Cài trình giả lập tương thích với " + selectedSystem + " rồi thử lại. Ứng dụng hiện là giao diện thư viện và chuyển ROM, chưa tích hợp sẵn lõi giả lập.")
-                .setPositiveButton("Đóng", null).show();
+            Toast.makeText(this, "Không thể mở tệp bằng ứng dụng khác.", Toast.LENGTH_LONG).show();
         }
     }
 }
