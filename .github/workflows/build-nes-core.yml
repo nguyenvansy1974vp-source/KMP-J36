@@ -44,7 +44,7 @@ jobs:
           git clone --depth 1 https://github.com/libretro/libretro-fceumm.git fceumm
           git clone --depth 1 https://github.com/libretro/snes9x2005.git snes9x
           test -f fceumm/Makefile.libretro
-          test -f snes9x/Makefile.libretro
+          test -f snes9x/Makefile
 
       - name: Build FCEUmm for Android ARMv7
         working-directory: fceumm
