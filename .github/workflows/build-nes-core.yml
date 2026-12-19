@@ -1,0 +1,71 @@
+name: Build J36 NES core and APK
+
+on:
+  push:
+    branches:
+      - feature/libretro-nes-integration
+    paths:
+      - 'J36-MultiConsole/**'
+      - '.github/workflows/build-nes-core.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout app
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+
+      - name: Set up Android NDK
+        uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: r26d
+
+      - name: Fetch FCEUmm source
+        run: |
+          git clone --depth 1 https://github.com/libretro/libretro-fceumm.git fceumm
+          test -f fceumm/Makefile.libretro
+
+      - name: Build FCEUmm for Android ARMv7
+        working-directory: fceumm
+        env:
+          ANDROID_NDK_ROOT: ${{ steps.ndk.outputs.ndk-path }}
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+        run: |
+          set -eux
+          make -f Makefile.libretro clean platform=android || true
+          make -f Makefile.libretro platform=android -j2
+          find . -type f -name '*fceumm*android*.so' -o -name 'fceumm_libretro.so'
+          CORE="$(find . -type f \( -name 'fceumm_libretro_android.so' -o -name 'fceumm_libretro.so' \) | head -n 1)"
+          test -n "$CORE"
+          mkdir -p ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a
+          cp "$CORE" ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
+          file ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
+
+      - name: Build debug APK
+        working-directory: J36-MultiConsole
+        run: |
+          gradle --version || true
+          gradle assembleDebug --no-daemon
+
+      - name: Upload NES core and APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: J36-MultiConsole-NES-test
+          path: |
+            J36-MultiConsole/app/build/outputs/apk/debug/app-debug.apk
+            J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
+          if-no-files-found: error
