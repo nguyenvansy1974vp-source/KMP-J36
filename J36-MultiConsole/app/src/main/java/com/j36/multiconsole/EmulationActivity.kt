@@ -22,9 +22,16 @@ class EmulationActivity : AppCompatActivity() {
         val system = intent.getStringExtra("system") ?: "NES / Famicom"
         val coreName = when (system) {
             "SNES / Super Famicom" -> "libsnes9x_libretro.so"
+            "Game Boy", "Game Boy Color", "Game Boy Advance" -> "libmgba_libretro.so"
             else -> "libfceumm_libretro.so"
         }
-        val extension = if (coreName.startsWith("libsnes")) "sfc" else "nes"
+        val extension = when (system) {
+            "SNES / Super Famicom" -> "sfc"
+            "Game Boy" -> "gb"
+            "Game Boy Color" -> "gbc"
+            "Game Boy Advance" -> "gba"
+            else -> "nes"
+        }
         val gameFile = File(filesDir, "current_game.$extension")
         try {
             contentResolver.openInputStream(source)?.use { input ->
