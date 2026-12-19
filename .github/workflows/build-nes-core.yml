@@ -1,4 +1,4 @@
-name: Build J36 NES SNES GB GBC GBA and Sega 8-bit 16-bit APK
+name: Build J36 MultiConsole APK with PC Engine
 
 on:
   push:
@@ -18,18 +18,15 @@ jobs:
     steps:
       - name: Checkout app
         uses: actions/checkout@v4
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools'
-
       - name: Install Android platform and NDK
         run: |
           set -eux
@@ -37,25 +34,25 @@ jobs:
           sdkmanager 'platforms;android-34' 'build-tools;34.0.0' 'ndk;26.3.11579264'
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
-
       - name: Fetch emulator core sources
         run: |
+          set -eux
           git clone --depth 1 https://github.com/libretro/libretro-fceumm.git fceumm
           git clone --depth 1 https://github.com/libretro/snes9x2005.git snes9x
           git clone --depth 1 --recurse-submodules https://github.com/sdhizumi/mgba-libretro.git mgba
           git clone --depth 1 https://github.com/libretro/Genesis-Plus-GX.git genesis-plus-gx
+          git clone --depth 1 https://github.com/libretro/beetle-pce-fast-libretro.git beetle-pce
           test -f fceumm/Makefile.libretro
           test -f snes9x/Makefile
           test -f mgba/Makefile.libretro
           test -f genesis-plus-gx/Makefile.libretro
-
+          test -f beetle-pce/Makefile
       - name: Configure Android ARMv7 toolchain
         run: |
           TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
           echo "CC=$TOOLCHAIN/armv7a-linux-androideabi22-clang" >> "$GITHUB_ENV"
           echo "CXX=$TOOLCHAIN/armv7a-linux-androideabi22-clang++" >> "$GITHUB_ENV"
           echo "AR=$TOOLCHAIN/llvm-ar" >> "$GITHUB_ENV"
-
       - name: Build FCEUmm for Android ARMv7
         working-directory: fceumm
         run: |
@@ -65,7 +62,6 @@ jobs:
           test -f fceumm_libretro.so
           mkdir -p ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a
           cp fceumm_libretro.so ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
-
       - name: Build Snes9x for Android ARMv7
         working-directory: snes9x
         run: |
@@ -74,7 +70,6 @@ jobs:
           make -j2
           test -f snes9x2005_libretro.so
           cp snes9x2005_libretro.so ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro.so
-
       - name: Build mGBA for Game Boy family (Android ARMv7)
         working-directory: mgba
         run: |
@@ -84,7 +79,6 @@ jobs:
           make -f Makefile.libretro platform=unix -j2
           test -f mgba_libretro.so
           cp mgba_libretro.so ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmgba_libretro.so
-
       - name: Build Genesis Plus GX for Sega systems (Android ARMv7)
         working-directory: genesis-plus-gx
         run: |
@@ -93,43 +87,45 @@ jobs:
           make -f Makefile.libretro platform=unix -j2
           test -f genesis_plus_gx_libretro.so
           cp genesis_plus_gx_libretro.so ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libgenesis_plus_gx_libretro.so
-
+      - name: Build Beetle PCE Fast for PC Engine (Android ARMv7)
+        working-directory: beetle-pce
+        run: |
+          set -eux
+          make clean platform=unix || true
+          make platform=unix -j2
+          test -f mednafen_pce_fast_libretro.so
+          cp mednafen_pce_fast_libretro.so ../J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmednafen_pce_fast_libretro.so
       - name: Inspect native cores
         run: |
           set -eux
-          for CORE in J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmgba_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libgenesis_plus_gx_libretro.so; do
+          for CORE in J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmgba_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libgenesis_plus_gx_libretro.so J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmednafen_pce_fast_libretro.so; do
             file "$CORE"
             readelf -h "$CORE"
             readelf -d "$CORE"
           done
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-
       - name: Build debug APK
         working-directory: J36-MultiConsole
         run: gradle assembleDebug --no-daemon
-
       - name: Verify APK contents
         run: |
           APK="J36-MultiConsole/app/build/outputs/apk/debug/app-debug.apk"
           test -f "$APK"
-          unzip -l "$APK" | grep 'lib/armeabi-v7a/libfceumm_libretro.so'
-          unzip -l "$APK" | grep 'lib/armeabi-v7a/libsnes9x_libretro.so'
-          unzip -l "$APK" | grep 'lib/armeabi-v7a/libmgba_libretro.so'
-          unzip -l "$APK" | grep 'lib/armeabi-v7a/libgenesis_plus_gx_libretro.so'
-          unzip -l "$APK" | grep 'lib/armeabi-v7a/liblibretrodroid.so'
-
+          for CORE in libfceumm_libretro.so libsnes9x_libretro.so libmgba_libretro.so libgenesis_plus_gx_libretro.so libmednafen_pce_fast_libretro.so liblibretrodroid.so; do
+            unzip -l "$APK" | grep "lib/armeabi-v7a/$CORE"
+          done
       - name: Upload APK and native cores
         uses: actions/upload-artifact@v4
         with:
-          name: J36-MultiConsole-NES-SNES-GB-GBC-GBA-Sega-preview
+          name: J36-MultiConsole-NES-SNES-GB-GBC-GBA-Sega-PC-Engine-preview
           path: |
             J36-MultiConsole/app/build/outputs/apk/debug/app-debug.apk
             J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libfceumm_libretro.so
             J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro.so
             J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmgba_libretro.so
             J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libgenesis_plus_gx_libretro.so
+            J36-MultiConsole/app/src/main/jniLibs/armeabi-v7a/libmednafen_pce_fast_libretro.so
           if-no-files-found: error
